@@ -5,6 +5,9 @@ import {pages} from './salon-planning-content.mjs';
 const SITE='https://www.craftcollectivesalongroup.com';
 const BASE='/pittsburgh-salon-planning';
 const DATE='2026-10-09';
+const budgetRoute=BASE+'/affordable-hair-salon-pittsburgh';
+const quoteArticle='/post/where-to-find-affordable-but-high-quality-hair-services-in-pittsburgh';
+const lastModified=route=>[budgetRoute,quoteArticle].includes(route)?'2026-11-28':DATE;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const link=(u,t)=>`<a href="${esc(u)}">${esc(t)}</a>`;
 const para=s=>`<p>${esc(s)}</p>`;
@@ -31,7 +34,7 @@ export function buildSalonPlanning(ROOT,OUT){
   t=t.replace(/<article class="archive-body">.*?<\/article>/s,`<article class="archive-body">${body}${booking}</article>`);
   t=t.replace(/<script type="application\/ld\+json">.*?<\/script>/gs,'');
   const graph=[{'@type':'Organization','@id':SITE+'/#organization',name:'Craft Collective Salon Group',url:SITE,logo:{'@type':'ImageObject',url:SITE+'/images/logo.png'}},
-   {'@type':hub?'CollectionPage':route.startsWith('/services/')?'WebPage':'Article','@id':url,url,name:title,description,...(!hub&&!route.startsWith('/services/')?{headline:title,datePublished:DATE,dateModified:DATE,author:{'@id':SITE+'/#organization'},publisher:{'@id':SITE+'/#organization'}}:{})},
+   {'@type':hub?'CollectionPage':route.startsWith('/services/')?'WebPage':'Article','@id':url,url,name:title,description,...(!hub&&!route.startsWith('/services/')?{headline:title,datePublished:DATE,dateModified:lastModified(route),author:{'@id':SITE+'/#organization'},publisher:{'@id':SITE+'/#organization'}}:{})},
    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:SITE+'/'},{'@type':'ListItem',position:2,name:'Salon planning',item:SITE+BASE},...(!hub?[{'@type':'ListItem',position:3,name:title,item:url}]:[])]}];
   if(route.startsWith('/services/'))graph.push({'@type':'Service',name:title,url,provider:{'@id':SITE+'/#organization'},areaServed:'Pittsburgh metropolitan area',description});
   t=t.replace('</head>',`<link rel="stylesheet" href="/assets/pittsburgh-guides.css"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('</','<\\/')}</script></head>`);
@@ -151,14 +154,17 @@ export function buildSalonPlanning(ROOT,OUT){
   fs.writeFileSync(file,s);modifiedRoutes.add(r.path);connected++;
  }
  fs.mkdirSync(path.join(OUT,BASE),{recursive:true});fs.writeFileSync(path.join(OUT,BASE,'page-manifest.json'),JSON.stringify({updated:DATE,pages:records,enhancedExistingPages:enhanced,sources:['/faq','/hair-services-pittsburgh','/services/hair-extensions-pittsburgh','/services/bridal-hair-pittsburgh'],pricing:'Individual quotes; no invented prices'},null,2));
- const sitemap='/salon-planning-sitemap.xml';fs.writeFileSync(path.join(OUT,sitemap),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${records.map(r=>`<url><loc>${SITE+r.path}</loc><lastmod>${DATE}</lastmod></url>`).join('')}</urlset>`);
+ const sitemap='/salon-planning-sitemap.xml';fs.writeFileSync(path.join(OUT,sitemap),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${records.map(r=>`<url><loc>${SITE+r.path}</loc><lastmod>${lastModified(r.path)}</lastmod></url>`).join('')}</urlset>`);
  const rootSitemap=path.join(OUT,'sitemap.xml');let xml=fs.readFileSync(rootSitemap,'utf8');if(!xml.includes(sitemap))xml=xml.replace('</sitemapindex>',`<sitemap><loc>${SITE+sitemap}</loc><lastmod>${DATE}</lastmod></sitemap></sitemapindex>`);fs.writeFileSync(rootSitemap,xml);
  for(const name of fs.readdirSync(OUT).filter(n=>n.endsWith('sitemap.xml')&&n!=='sitemap.xml')){
   const f=path.join(OUT,name);let s=fs.readFileSync(f,'utf8');
   s=s.replace(/<url>.*?<\/url>/gs,entry=>{
    const loc=entry.match(/<loc>(.*?)<\/loc>/)?.[1];
-   if(!loc?.startsWith(SITE)||!modifiedRoutes.has(loc.slice(SITE.length).replace(/\/$/,'')||'/'))return entry;
-   return entry.includes('<lastmod>')?entry.replace(/<lastmod>.*?<\/lastmod>/,`<lastmod>${DATE}</lastmod>`):entry.replace('</url>',`<lastmod>${DATE}</lastmod></url>`);
+   if(!loc?.startsWith(SITE))return entry;
+   const route=loc.slice(SITE.length).replace(/\/$/,'')||'/';
+   if(route!==quoteArticle&&!modifiedRoutes.has(route))return entry;
+   const updated=lastModified(route);
+   return entry.includes('<lastmod>')?entry.replace(/<lastmod>.*?<\/lastmod>/,`<lastmod>${updated}</lastmod>`):entry.replace('</url>',`<lastmod>${updated}</lastmod></url>`);
   });fs.writeFileSync(f,s);
  }
  for(const r of records){
@@ -172,3 +178,4 @@ export function buildSalonPlanning(ROOT,OUT){
  if(pages.length!==24)throw Error('Unexpected new page count '+pages.length);
  console.log(JSON.stringify({newPlanningAndServicePages:pages.length,newHub:1,enhancedExistingPages:enhanced,questionPagesConnectedToDetailedGuides:connected,searchEntries:search.length,minimumNewPageWords:Math.min(...records.filter(r=>r.path!==BASE).map(r=>r.wordCount))},null,2));
 }
+
