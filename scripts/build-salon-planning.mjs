@@ -52,6 +52,10 @@ export function buildSalonPlanning(ROOT,OUT){
    section('Questions before booking',p.questions.map(([q,a])=>`<h3>${esc(q)}</h3>${para(a)}`).join(''))+
    section('See the work and meet the team',`<p>Explore ${link('/services/'+p.service,'the related service')}, ${link('/meet-the-team','the Craft Collective team')} and ${link('/hair-salon-gallery-pittsburgh','the salon gallery')}. Ask for examples relevant to your current hair and goal when choosing a stylist. The gallery is a portfolio, not a guarantee of an identical result on different hair.</p>`)+
    section('Continue planning',refs(related.map(x=>x.slug)));
+  if(routes.get(p.slug)===budgetRoute){
+   save(budgetRoute,'Pittsburgh Hair Salon Budget Worksheet','Plan your salon budget with a worksheet for the initial appointment, add-ons, and repeat visits. Use it to compare quotes and estimate upkeep.',body,{service:p.service,group:p.group});
+   continue;
+  }
   save(routes.get(p.slug),p.title,`${p.title.split(':')[0]}: compare options, understand the appointment and plan a Craft Collective visit in North Hills or Canonsburg.`,body,{service:p.service,group:p.group});
  }
  const groups=[...new Set(pages.map(p=>p.group))];
