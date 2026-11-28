@@ -40,7 +40,12 @@ export function buildSalonPlanning(ROOT,OUT){
  }
  for(const p of pages){
   const related=pages.filter(x=>x.slug!==p.slug&&(x.service===p.service||x.group===p.group)).slice(0,4);
-  const body=para(p.intro)+p.sections.map(([h,b])=>section(h,para(b))).join('')+
+  const budgetWorksheet=p.slug==='affordable-hair-salon-pittsburgh'?
+   section('Write down your first-visit and upkeep budgets',
+    para('First visit: ______. Services included: ______. Optional add-ons and their prices: ______. Maximum total you can approve on the day: ______.')+
+    para('Upkeep: ______ per visit, every ______ weeks. Ask which services you can alternate between visits and which are needed to maintain the result. Confirm how the salon will handle any change to the estimate before work begins.')+
+    `<p>See a worked example in the ${link('/post/where-to-find-affordable-but-high-quality-hair-services-in-pittsburgh','guide to comparing Pittsburgh salon quotes')}.</p>`):'';
+  const body=para(p.intro)+p.sections.map(([h,b])=>section(h,para(b))).join('')+budgetWorksheet+
    section('Questions before booking',p.questions.map(([q,a])=>`<h3>${esc(q)}</h3>${para(a)}`).join(''))+
    section('See the work and meet the team',`<p>Explore ${link('/services/'+p.service,'the related service')}, ${link('/meet-the-team','the Craft Collective team')} and ${link('/hair-salon-gallery-pittsburgh','the salon gallery')}. Ask for examples relevant to your current hair and goal when choosing a stylist. The gallery is a portfolio, not a guarantee of an identical result on different hair.</p>`)+
    section('Continue planning',refs(related.map(x=>x.slug)));
